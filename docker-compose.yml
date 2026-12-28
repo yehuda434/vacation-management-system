@@ -1,0 +1,65 @@
+services:
+  database:
+    image: mysql:8.0
+    container_name: vacations_mysql
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-vacations_root_dev}
+      MYSQL_DATABASE: ${DB_NAME:-vacations_db}
+      MYSQL_USER: ${DB_USER:-vacations_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-vacations_pass_dev}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./Database/vacations_db.sql:/docker-entrypoint-initdb.d/01-vacations_db.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: vacations_backend
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-vacations_user}
+      DB_PASSWORD: ${DB_PASSWORD:-vacations_pass_dev}
+      DB_NAME: ${DB_NAME:-vacations_db}
+      JWT_SECRET: ${JWT_SECRET:-vacations_docker_jwt_secret_change_in_env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}
+      CORS_ORIGIN: http://localhost:3000,http://localhost:5173,http://localhost:80,http://localhost
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+    ports:
+      - "${BACKEND_PORT:-4000}:4000"
+    volumes:
+      - vacation_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: vacations_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+
+volumes:
+  mysql_data:
+  vacation_uploads:

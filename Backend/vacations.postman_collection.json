@@ -1,0 +1,359 @@
+{
+  "info": {
+    "_postman_id": "d4c77f90-8b2c-4f2d-9f0e-7a5b3e1d2c3f",
+    "name": "Vacation Management System API - Yehuda Chachamov",
+    "description": "Complete Postman Collection for John Bryce Project 03: Vacation Management System (Auth, Vacations, Filters & Pagination, Likes, Admin CRUD with Image Upload, Reports & CSV Export, Gemini AI Recommendations, and MCP Database Assistant).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api",
+      "type": "string"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register New User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('userToken', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Alex\",\n  \"lastName\": \"Morgan\",\n  \"email\": \"alex.morgan@example.com\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login Regular User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('userToken', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@vacations.com\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('adminToken', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@vacations.com\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Vacations & Filters",
+      "item": [
+        {
+          "name": "Get Vacations - Page 1 (9 per page)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "url": "{{baseUrl}}/vacations?page=1&limit=9&filter=all"
+          }
+        },
+        {
+          "name": "Get Vacations - Liked Filter",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "url": "{{baseUrl}}/vacations?page=1&limit=9&filter=liked"
+          }
+        },
+        {
+          "name": "Get Vacations - Active Filter",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "url": "{{baseUrl}}/vacations?page=1&limit=9&filter=active"
+          }
+        },
+        {
+          "name": "Get Vacations - Upcoming Filter",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "url": "{{baseUrl}}/vacations?page=1&limit=9&filter=upcoming"
+          }
+        },
+        {
+          "name": "Get Vacation Cover Image",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/vacations/images/rome.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Likes (Regular User Only)",
+      "item": [
+        {
+          "name": "Like Vacation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "url": "{{baseUrl}}/vacations/6/like"
+          }
+        },
+        {
+          "name": "Unlike Vacation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "url": "{{baseUrl}}/vacations/6/like"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admin Vacation Management",
+      "item": [
+        {
+          "name": "Get Single Vacation by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/vacations/6"
+          }
+        },
+        {
+          "name": "Create Vacation (Multipart Form-Data)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "destination", "value": "Vienna, Austria", "type": "text" },
+                { "key": "description", "value": "Imperial palaces, classical concerts, and historic coffeehouses in the heart of Austria.", "type": "text" },
+                { "key": "startDate", "value": "2027-10-10", "type": "text" },
+                { "key": "endDate", "value": "2027-10-17", "type": "text" },
+                { "key": "price", "value": "1650", "type": "text" },
+                { "key": "image", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/vacations"
+          }
+        },
+        {
+          "name": "Update Vacation (Optional Image)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "destination", "value": "Rhodes, Greece", "type": "text" },
+                { "key": "description", "value": "Updated description for our sunny Rhodes Mediterranean escape.", "type": "text" },
+                { "key": "startDate", "value": "2027-05-08", "type": "text" },
+                { "key": "endDate", "value": "2027-05-16", "type": "text" },
+                { "key": "price", "value": "920", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/vacations/9"
+          }
+        },
+        {
+          "name": "Delete Vacation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/vacations/16"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Reports & CSV Export (Admin Only)",
+      "item": [
+        {
+          "name": "Get Vacation Likes Report Data",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/reports/likes"
+          }
+        },
+        {
+          "name": "Download Vacation Likes CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/reports/csv"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Gemini AI & MCP Server",
+      "item": [
+        {
+          "name": "AI Destination Recommendation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destination\": \"Rhodes\"\n}"
+            },
+            "url": "{{baseUrl}}/ai/recommend"
+          }
+        },
+        {
+          "name": "MCP Question - Active Vacations Count",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"How many active vacations are there right now?\"\n}"
+            },
+            "url": "{{baseUrl}}/mcp/ask"
+          }
+        },
+        {
+          "name": "MCP Question - Average Price",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What is the average price of the vacations?\"\n}"
+            },
+            "url": "{{baseUrl}}/mcp/ask"
+          }
+        },
+        {
+          "name": "MCP Question - Upcoming European Vacations (Hebrew)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"אילו חופשות עתידיות קיימות עבור מדינות באירופה?\"\n}"
+            },
+            "url": "{{baseUrl}}/mcp/ask"
+          }
+        }
+      ]
+    }
+  ]
+}
