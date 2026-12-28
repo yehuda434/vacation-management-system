@@ -39,6 +39,6 @@ export const env: EnvConfig = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h',
   corsOrigins: rawCors.split(',').map((origin) => origin.trim()).filter(Boolean),
   geminiApiKey: (process.env.GEMINI_API_KEY || '').trim(),
-  geminiModel: (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim(),
+  geminiModel: (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim(),
   uploadsDir: path.resolve(__dirname, '../../uploads'),
 };

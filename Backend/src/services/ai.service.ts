@@ -276,17 +276,14 @@ export async function generateDestinationRecommendation(
     return buildFallbackRecommendation(destination);
   }
 
-  const ai = new GoogleGenAI({
-    apiKey: env.geminiApiKey,
-    ...(env.geminiApiKey.startsWith('AQ.') ? { vertexai: true } : {}),
-  });
+  const ai = new GoogleGenAI({ apiKey: env.geminiApiKey });
   const isHebrew = containsHebrew(destination);
   const languageDirective = isHebrew
     ? 'Write all fields in natural, engaging Hebrew.'
     : 'Write all fields in natural, engaging English.';
 
   const candidateModels = Array.from(
-    new Set([env.geminiModel, 'gemini-2.5-flash', 'gemini-2.0-flash'])
+    new Set(['gemini-3.5-flash-lite', env.geminiModel, 'gemini-2.5-flash'])
   );
 
   for (const modelName of candidateModels) {

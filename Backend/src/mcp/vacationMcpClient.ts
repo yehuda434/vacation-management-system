@@ -399,12 +399,9 @@ export async function askVacationMcp(question: string): Promise<McpAskResult> {
     const availableTools = toolsList.tools.map((t) => t.name);
 
     if (env.geminiApiKey) {
-      const ai = new GoogleGenAI({
-        apiKey: env.geminiApiKey,
-        ...(env.geminiApiKey.startsWith('AQ.') ? { vertexai: true } : {}),
-      });
+      const ai = new GoogleGenAI({ apiKey: env.geminiApiKey });
       const candidateModels = Array.from(
-        new Set([env.geminiModel, 'gemini-2.5-flash', 'gemini-2.0-flash'])
+        new Set(['gemini-3.5-flash-lite', env.geminiModel, 'gemini-2.5-flash'])
       );
 
       for (const modelName of candidateModels) {
