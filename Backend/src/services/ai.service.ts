@@ -276,7 +276,10 @@ export async function generateDestinationRecommendation(
     return buildFallbackRecommendation(destination);
   }
 
-  const ai = new GoogleGenAI({ apiKey: env.geminiApiKey });
+  const ai = new GoogleGenAI({
+    apiKey: env.geminiApiKey,
+    ...(env.geminiApiKey.startsWith('AQ.') ? { vertexai: true } : {}),
+  });
   const isHebrew = containsHebrew(destination);
   const languageDirective = isHebrew
     ? 'Write all fields in natural, engaging Hebrew.'
